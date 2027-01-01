@@ -9,6 +9,11 @@ kiosk_slideshow_orientation: "all" # Options: "landscape", "portrait", "all"
 kiosk_slideshow_filelist: "/home/{{ kiosk_user }}/feh-screensaver.filelist"
 kiosk_slideshow_image_dir: "Pictures"
 
+# Home Assistant boolean that turns the screen on/off, e.g. "input_boolean.kiosk_living" (empty = disabled)
+kiosk_ha_boolean: ""
+kiosk_ha_url: "http://homeassistant.local:8123"
+kiosk_screen_idle_seconds: 120
+
 kiosk_samba_enabled: false
 kiosk_samba_share: ""
 kiosk_samba_mount_point: /mnt/kiosk-smb

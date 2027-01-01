@@ -1,0 +1,32 @@
+#!/bin/bash
+# Turn the kiosk screen on or off, following a boolean in Home Assistant.
+# Runs every minute from the kiosk user's crontab.
+URL="{{ kiosk_ha_url }}/api/states/{{ kiosk_ha_boolean }}"
+TOKEN_FILE="/home/{{ kiosk_user }}/.kiosk_ha_token"
+IDLE_MS=$(( {{ kiosk_screen_idle_seconds }} * 1000 ))
+export DISPLAY=:0
+
+token=$(<"$TOKEN_FILE") || exit 1
+
+# No usable answer from Home Assistant: leave the screen as it is
+flag=$(curl -sf --max-time 10 -H @<(printf 'Authorization: Bearer %s\n' "$token") "$URL" |
+    grep -oE '"state": ?"(on|off)"' | grep -oE 'on|off') || exit 1
+
+status=$(xset q) || exit 1
+if grep -qE 'Monitor is (Off|in Standby|in Suspend)' <<< "$status"; then
+    screen=off
+else
+    screen=on
+fi
+
+if [[ $flag == on && $screen == off ]]; then
+    xset dpms force on
+    xset -dpms
+elif [[ $flag == off && $screen == on ]]; then
+    idle=$(xprintidle) || exit 1
+    if (( idle >= IDLE_MS )); then
+        # Zero timeouts: DPMS never blanks the screen by itself
+        xset dpms 0 0 0
+        xset dpms force off
+    fi
+fi

@@ -21,6 +21,16 @@ An Ansible role to set up a Debian-based picture frame/slideshow kiosk using a m
 - `kiosk_slideshow_orientation`: Filter images by orientation before building the filelist. Options: `"landscape"`, `"portrait"`, `"all"` (default: `"all"`).
 - `kiosk_chromium_enabled`: Enable Chromium kiosk mode (default: `false`)
 
+### Screen Control Variables
+
+Turns the screen on or off (DPMS) following a boolean in Home Assistant, while the machine keeps running. Checked every minute from the kiosk user's crontab.
+
+- `kiosk_ha_boolean`: Home Assistant entity to follow, e.g. `input_boolean.kiosk_living`. Setting it enables screen control (default: `""`, disabled)
+- `kiosk_ha_url`: Home Assistant base URL (default: `http://homeassistant.local:8123`)
+- `kiosk_screen_idle_seconds`: With the boolean off, turn the screen off again after this many seconds without input (default: `120`)
+
+Each kiosk needs a Home Assistant long-lived access token in `/home/<kiosk_user>/.kiosk_ha_token`, owned by the kiosk user with mode `0600`. The role does not deploy it. If Home Assistant is unreachable, the screen stays as it is.
+
 ### Samba Sync Variables
 
 - `kiosk_samba_enabled`: Enable Samba synchronization (default: `false`)

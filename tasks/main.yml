@@ -5,12 +5,15 @@
     name:
       - chromium
       - cifs-utils
+      - cron
+      - curl
       - feh
       - imagemagick
       - libheif1
       - openbox
       - unclutter
       - x11-utils
+      - x11-xserver-utils
       - xauth
       - xinit
       - xprintidle
@@ -79,6 +82,24 @@
       framebuffer_width=800
       framebuffer_height=1280
   notify: Restart getty service
+
+- name: Deploy screen control script
+  when: kiosk_ha_boolean | length > 0
+  ansible.builtin.template:
+    src: kiosk_screen.sh.j2
+    dest: /usr/local/bin/kiosk_screen
+    owner: root
+    group: root
+    mode: "0755"
+  tags: [screen]
+
+- name: Schedule screen control in kiosk user's crontab
+  ansible.builtin.cron:
+    name: kiosk screen control
+    user: "{{ kiosk_user }}"
+    job: "/usr/local/bin/kiosk_screen >/dev/null 2>&1"
+    state: "{{ 'present' if kiosk_ha_boolean | length > 0 else 'absent' }}"
+  tags: [screen]
 
 - name: Samba sync setup
   when: kiosk_samba_enabled
