@@ -94,11 +94,19 @@
   tags: [screen]
 
 - name: Schedule screen control in kiosk user's crontab
+  when: kiosk_ha_boolean | length > 0
   ansible.builtin.cron:
     name: kiosk screen control
     user: "{{ kiosk_user }}"
     job: "/usr/local/bin/kiosk_screen >/dev/null 2>&1"
-    state: "{{ 'present' if kiosk_ha_boolean | length > 0 else 'absent' }}"
+  tags: [screen]
+
+- name: Remove screen control from kiosk user's crontab
+  when: kiosk_ha_boolean | length == 0
+  ansible.builtin.cron:
+    name: kiosk screen control
+    user: "{{ kiosk_user }}"
+    state: absent
   tags: [screen]
 
 - name: Samba sync setup
